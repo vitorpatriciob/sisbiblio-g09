@@ -6,7 +6,9 @@ Sistema de biblioteca do **Grupo 09**, desenvolvido a partir do estudo de caso d
 
 **[Como baixar e rodar no Windows](#como-baixar-e-rodar-no-windows)**
 
-Para apresentar na sala sem instalar programas, basta abrir a demonstração acima em um navegador com internet. Para baixar o projeto e executá-lo no computador Windows, siga o passo a passo abaixo.
+**[Baixar o pacote leve para a sala (ZIP)](https://github.com/vitorpatriciob/sisbiblio-g09/raw/refs/heads/main/downloads/SisBiblio-Sala.zip)** — extraia os arquivos, abra um terminal na pasta e execute `npm.cmd start`. Esse pacote contém somente a apresentação pronta, sem dependências para instalar.
+
+Para apresentar na sala, baixe e extraia o projeto, abra um terminal na pasta e execute **`npm.cmd start`**. O navegador abre automaticamente, sem instalar dependências, compilar ou precisar de internet. Basta ter Node.js com npm instalado. A demonstração online acima continua disponível como alternativa.
 
 ## Sobre o projeto
 
@@ -37,12 +39,11 @@ A versão completa com API e banco **SQLite/D1** também faz parte do projeto. A
 
 ### O que precisa estar instalado
 
-- **Node.js 22.13 ou superior, com npm.** Baixe no [site oficial do Node.js](https://nodejs.org/en/download), selecione Windows e use o instalador `.msi` de uma versão LTS. O npm vem junto. Mantenha as opções padrão do instalador, incluindo a adição ao PATH.
+- **Node.js 18 ou superior, com npm.** O modo apresentação funciona inclusive com Node 22.11. Para instalar, baixe uma versão LTS no [site oficial do Node.js](https://nodejs.org/en/download), selecione Windows e use o instalador `.msi`. Mantenha as opções padrão, incluindo a adição ao PATH.
 - **Um navegador**, como Microsoft Edge, Google Chrome ou Firefox.
-- **Internet na primeira execução**, para baixar as dependências do projeto.
 - **Permissão para instalar o Node.js**, caso ele ainda não esteja no computador da sala. Se a instalação for restrita, solicite ao responsável ou utilize a demonstração online.
 
-Baixando pelo ZIP, você não precisa instalar Git, VS Code, Python nem um banco de dados separado. O próprio projeto prepara o banco SQLite local.
+O modo apresentação já vem compilado na pasta `docs/`. Você não precisa executar `npm install`, instalar Git, VS Code, Python, Codex ou um banco separado. Depois de baixar o projeto e instalar o Node.js, ele funciona sem internet.
 
 ### 1. Baixar o projeto do GitHub
 
@@ -55,51 +56,58 @@ Execute o projeto depois de extrair todos os arquivos. Abrir um arquivo de dentr
 
 ### 2. Iniciar o sistema
 
-1. Dê dois cliques em **INICIAR_SISBIBLIO.bat**.
-2. Aguarde a janela instalar os componentes, compilar o projeto e preparar o banco. A primeira abertura pode levar alguns minutos.
-3. Quando o servidor estiver pronto, abra manualmente **http://127.0.0.1:5173/** no navegador. O script não abre o navegador automaticamente.
-4. Clique em **Entrar na biblioteca**. O ambiente local usa um perfil de demonstração, sem necessidade de criar conta ou informar uma senha.
-
-**Mantenha a janela do terminal aberta durante a apresentação.** Para encerrar o servidor, pressione **Ctrl+C** nessa janela e confirme se solicitado. Para abrir novamente, execute o mesmo arquivo `.bat`. Os dados locais ficam na pasta `.wrangler/state`; mantenha a pasta do projeto para preservá-los.
-
-### Alternativa pelo terminal
-
-Se preferir usar comandos, abra a pasta extraída no Explorador de Arquivos, digite `cmd` na barra de endereço e pressione **Enter**. No Prompt de Comando que abrir nessa pasta, execute:
+Abra um terminal na pasta que contém `package.json` e execute:
 
 ```bat
-node --version
-npm.cmd --version
-npm.cmd run install:ci
-npm.cmd run local
+npm.cmd start
 ```
 
-Os dois primeiros comandos conferem a instalação. A versão do Node precisa ser **22.13 ou superior**. Depois, acesse **http://127.0.0.1:5173/**. Os comandos com `npm.cmd` também funcionam no PowerShell, sem alterar a política de execução do Windows.
+O sistema abre automaticamente no navegador em **http://127.0.0.1:5173/**. Se o navegador não abrir, acesse esse endereço manualmente. O comando anterior **`npm.cmd run local`** também abre o modo apresentação. No Prompt de Comando, pode usar **`npm start`**; `npm.cmd` também funciona no PowerShell, sem alterar a política de execução do Windows.
+
+Como alternativa, dê dois cliques em **INICIAR_SISBIBLIO.bat**.
+
+**Mantenha o terminal aberto durante a apresentação.** Para encerrar, pressione **Ctrl+C** e confirme se solicitado. Ao executar o comando novamente com a apresentação ainda aberta, ele reaproveita o servidor existente.
+
+Os cadastros e as movimentações ficam no **IndexedDB do navegador**, sem login real nem banco compartilhado. Use sempre o mesmo navegador e **http://127.0.0.1:5173/** para reencontrar seus dados. A demonstração online e o SQLite possuem dados independentes. Não use janela anônima nem limpe os dados do navegador se quiser preservá-los.
+
+Para iniciar sem abrir outra aba, use `npm.cmd start -- --no-open`.
 
 ### Se não abrir no computador da sala
 
 - **“node não é reconhecido” ou “npm não é reconhecido”:** instale o Node.js com npm e PATH habilitados. Feche e reabra o terminal antes de tentar novamente.
-- **Erro ao instalar dependências:** confira a conexão e se a rede permite baixar pacotes do npm. Se a rede ou a instalação estiverem bloqueadas, utilize a demonstração online.
-- **Página local não carrega:** confira se a preparação terminou e se a janela do servidor continua aberta. Use o endereço `http://127.0.0.1:5173/`.
-- **Porta 5173 em uso:** encerre a execução anterior do SisBiblio antes de abrir outra.
+- **Página local não carrega:** confira se a janela do servidor continua aberta. Use o endereço `http://127.0.0.1:5173/`.
+- **“Apresentação compilada não foi encontrada”:** extraia o projeto inteiro, incluindo a pasta `docs/`, antes de iniciar.
+- **Porta 5173 ocupada por outro programa:** encerre esse programa antes de iniciar. Se for outra execução da apresentação, o comando a reutiliza automaticamente.
 
 **Para a apresentação:** teste a instalação no computador da sala antes de começar, se possível. Deixe também este link disponível: **https://vitorpatriciob.github.io/sisbiblio-g09/**. A demonstração online precisa apenas de navegador e internet; seus dados ficam salvos no navegador de cada visitante e são independentes do banco local.
 
 ## Executar em macOS ou Linux
 
-Com Node.js 22.13 ou superior e npm instalados, utilize na pasta do projeto:
+Com Node.js 18 ou superior e npm instalados, utilize na pasta do projeto:
 
 ```bash
-npm run install:ci
-npm run local
+npm start
 ```
 
-O ambiente local usa uma identidade de demonstração e um banco SQLite próprio.
+O mesmo modo apresentação funciona sem instalar dependências e abre o navegador automaticamente.
 
-Para testar somente a demonstração estática, depois de instalar as dependências:
+## Versão completa com SQLite e desenvolvimento
+
+Essa versão continua disponível e preserva o banco anterior em `.wrangler/state`. Ela requer **Node.js 22.13 ou superior**, internet e instalação de dependências na primeira execução:
+
+```bat
+npm.cmd run local:db
+```
+
+O inicializador seleciona um Node compatível já instalado, prepara a aplicação e aplica as migrações locais. Nesse modo, abra **http://127.0.0.1:5173/** e clique em **Entrar na biblioteca**. Encerre o modo apresentação antes de iniciar a versão com SQLite, pois os dois usam a mesma porta.
+
+Para alterar a interface da apresentação, depois de instalar as dependências com `npm run install:ci`:
 
 ```bash
 npm run dev:demo
 ```
+
+Depois de alterar fontes em `app/` ou `demo/`, execute **`npm run build:demo`** com Node.js 22.13 ou superior para atualizar `docs/`. O comando de apresentação abre a versão já compilada; ele não recompila alterações feitas no código.
 
 ## Roteiro de demonstração
 
@@ -115,12 +123,13 @@ npm run dev:demo
 
 ```bash
 npm test
+npm run test:apresentacao
 npx tsc --noEmit --incremental false
 npm run build
 npm run build:demo
 ```
 
-O projeto possui **35 testes automatizados**, incluindo validação de CPF, disponibilidade, duplicidades, reservas, histórico, persistência e concorrência de empréstimos no SQLite.
+Os testes cobrem validação de CPF, disponibilidade, duplicidades, reservas, histórico, persistência, concorrência de empréstimos no SQLite e o servidor offline com compressão, cache e proteção de arquivos.
 
 ## Estrutura
 

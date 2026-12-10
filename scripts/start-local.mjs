@@ -1,20 +1,53 @@
-import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdirSync,readFileSync,realpathSync,writeFileSync} from 'node:fs';
 import {spawnSync,spawn} from 'node:child_process';
+import {homedir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 process.chdir(root);
-const [major,minor]=process.versions.node.split('.').map(Number);
-if(major<22||(major===22&&minor<13)){
- console.error('O SisBiblio precisa de Node.js 22.13 ou mais recente. Instale a versão LTS em https://nodejs.org e tente novamente.');process.exit(1);
+function supportsNode(version){
+ const [major,minor]=version.trim().replace(/^v/,'').split('.').map(Number);
+ return major>22||(major===22&&minor>=13);
+}
+if(!supportsNode(process.versions.node)){
+ const executable=process.platform==='win32'?'node.exe':'node';
+ const candidates=new Set([
+  process.env.SISBIBLIO_NODE,
+  path.join(homedir(),'.cache','codex-runtimes','codex-primary-runtime','dependencies','node','bin',executable),
+  ...(process.env.PATH||'').split(path.delimiter).filter(Boolean).map(directory=>path.join(directory,executable)),
+ ]);
+ for(const candidate of candidates){
+  if(!candidate||!existsSync(candidate)||path.resolve(candidate)===path.resolve(process.execPath))continue;
+  const probe=spawnSync(candidate,['--version'],{encoding:'utf8',timeout:5000,windowsHide:true});
+  if(probe.status!==0||!supportsNode(probe.stdout))continue;
+  console.log(`Usando Node.js ${probe.stdout.trim()} para iniciar o SisBiblio.`);
+  const result=spawnSync(candidate,process.argv.slice(1),{cwd:root,stdio:'inherit',env:process.env});
+  if(result.error)console.error('Não foi possível iniciar o Node.js compatível:',result.error.message);
+  process.exit(result.status??1);
+ }
+ console.error(`O Node.js instalado é ${process.versions.node}. A versão com SQLite precisa de Node.js 22.13 ou mais recente. Instale a versão LTS em https://nodejs.org e execute npm run local:db novamente.`);process.exit(1);
 }
 process.env.PATH=path.dirname(process.execPath)+path.delimiter+process.env.PATH;
 function run(args){const r=spawnSync(process.execPath,args,{cwd:root,stdio:'inherit',env:process.env});if(r.status!==0){console.error('Não foi possível preparar o SisBiblio. Confira a mensagem acima.');process.exit(r.status||1);}}
+function findNpmCli(){
+ const directories=[path.dirname(process.execPath),...(process.env.PATH||'').split(path.delimiter).filter(Boolean)];
+ const candidates=[process.env.npm_execpath];
+ for(const directory of directories){
+  candidates.push(path.join(directory,'node_modules','npm','bin','npm-cli.js'));
+  if(process.platform!=='win32'){
+   const npm=path.join(directory,'npm');
+   if(existsSync(npm))candidates.push(realpathSync(npm));
+  }
+ }
+ return candidates.find(candidate=>candidate&&existsSync(candidate));
+}
 if(!existsSync('node_modules/vinext/package.json')){
  console.log('Instalando os componentes do sistema (necessário na primeira abertura)...');
- const npm=process.platform==='win32'?'npm.cmd':'npm';const result=spawnSync(npm,['run','install:ci'],{cwd:root,stdio:'inherit',shell:process.platform==='win32',env:process.env});
- if(result.status!==0)process.exit(result.status||1);
+ const npmCli=findNpmCli();
+ if(!npmCli){console.error('Não foi possível encontrar o npm. Reinstale o Node.js com npm e tente novamente.');process.exit(1);}
+ // Run npm with the selected Node, including when npm.cmd belongs to an older installation.
+ run([npmCli,'run','install:ci']);
 }
 console.log('Preparando a aplicação...');
 run(['scripts/run-framework.mjs','build']);
